@@ -125,6 +125,7 @@ go test ./...
 | [Go 运行时优化](doc/go-runtime-optimization.md)            | GC、GMP 调度与内存管理在本仓的实践                                  |
 | [gin 与 grpc 并发模型](doc/gin-grpc-goroutine-model.md)    | goroutine 粒度与归属、并发上限、性能表现、panic 半径                |
 | [Java 转 Go 面试速查](doc/java-to-go-interview.md)         | GMP、GC、channel/map/slice 运行时行为与 fasthttp 的对照速查与陷阱题 |
+| [Go 源码阅读路线](doc/go-source-reading.md)                | 标准库与依赖链里最值得读的源码、阅读顺序与本机路径                  |
 | [helloworld](example/helloworld/README.md)                 | 手写 `grpc.ServiceDesc`，跑通四种调用形态                           |
 | [greeter](example/greeter/README.md)                       | proto 生成码的 Go 调 Go 完整示例                                    |
 | [jaws-wire](example/jaws-wire/README.md)                   | Go 客户端调用 Java jaws 服务端                                      |
