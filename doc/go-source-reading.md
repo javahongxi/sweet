@@ -8,8 +8,11 @@
 
 只读一个：**`golang.org/x/net/http2`（含 `hpack`）**。
 
-1. **双重身份** —— 它是 Go 生态 HTTP/2 的参考实现（标准库 `net/http` 在 Go 1.27 里就是 vendor 它，
-   见 `$GOROOT/src/vendor/golang.org/x/net`），同时是 grpc 传输层的**帧编解码与头压缩来源**。
+1. **双重身份** —— 它是 grpc 传输层的**帧编解码与头压缩来源**，也是 Go 生态 HTTP/2 的参考实现。
+   但标准库已经不 vendor 它了：Go 1.27.3 实测，主体搬进了 `net/http/internal/http2`（`frame.go` 1905、
+   `server.go` 3238、`transport.go` 3267 行），`$GOROOT/src/vendor/golang.org/x/net/http2` 只剩 `hpack`，
+   `net/http/http2.go` 注明 "the x/net package is no longer synchronized with std"。
+   两份实现已脱钩：**grpc 链接的仍是 x/net**，所以要读的是 module cache 里那份。
 2. **本仓真的在用** —— x/net 的 8 个包里有 4 个服务于 HTTP/2：`http2`、`http2/hpack`、`http/httpguts`、`idna`。
 3. **学的是硬功夫** —— 字节序、状态机、流控、批量写，而不是框架用法。
 
@@ -99,7 +102,8 @@ context → sync → grpc/internal/grpcsync → grpc/{resolver,balancer,picker}
 
 - 标准库：`/usr/local/go/src/`（`context`、`sync`、`runtime`、`errors`、`io`）
 - 依赖：`/Users/hongxi/go/pkg/mod/google.golang.org/grpc@v1.84.0/internal/transport/`
-- x/net：`/Users/hongxi/go/pkg/mod/golang.org/x/net@v0.57.0/http2/`
+- x/net：`/Users/hongxi/go/pkg/mod/golang.org/x/net@v0.57.0/http2/`（grpc 实际链接的那份）
+- 标准库 HTTP/2 副本：`/usr/local/go/src/net/http/internal/http2/`（与 x/net 已脱钩，仅 `hpack` 仍取自 vendor）
 
 ## 一个提醒
 
