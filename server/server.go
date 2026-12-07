@@ -1,4 +1,4 @@
-// Package server wraps a grpc-go server with sweet's lifecycle: listen,
+// Package server wraps a grpc server with sweet's lifecycle: listen,
 // expose to a registry, serve, and stop in the order that keeps in-flight
 // calls from hitting a dead address.
 package server
@@ -53,7 +53,7 @@ type Server struct {
 	grpc *grpc.Server
 
 	// health is the stock gRPC health service, and reflection is registered
-	// beside it. Both live inside grpc-go, so neither is a second dependency,
+	// beside it. Both live inside grpc, so neither is a second dependency,
 	// and both are wired unconditionally: an instance that peers can resolve
 	// should also be an instance a standard tool can inspect and probe without
 	// the framework's own code on the other side.
@@ -120,10 +120,10 @@ func (s *Server) GRPCServer() *grpc.Server { return s.grpc }
 // Options.ServiceName explicitly to expose several services from one instance.
 //
 // Every failure is reported through the returned error instead of being left to
-// grpc-go, whose RegisterService handles a late registration, a duplicate, or a
+// grpc, whose RegisterService handles a late registration, a duplicate, or a
 // handler that does not implement the descriptor by calling grpclog.Fatalf: the
 // process dies, and a caller that already wrote `if err :=` has nothing to check.
-// (grpc-go v1.84.0 server.go:778-798.)
+// (grpc v1.84.0 server.go:778-798.)
 func (s *Server) Register(sd *grpc.ServiceDesc, ss any) error {
 	if sd == nil {
 		return errors.New("server: Register requires a non-nil ServiceDesc")
@@ -142,7 +142,7 @@ func (s *Server) Register(sd *grpc.ServiceDesc, ss any) error {
 			"set Options.ServiceName to serve more than one service", sd.ServiceName, name)
 	}
 	if ss != nil && sd.HandlerType != nil {
-		// The check grpc-go would run before killing the process, moved to where a
+		// The check grpc would run before killing the process, moved to where a
 		// caller can see it. A nil HandlerType means the descriptor carries no
 		// handler contract, so there is nothing to verify.
 		if ht := reflect.TypeOf(sd.HandlerType).Elem(); !reflect.TypeOf(ss).Implements(ht) {

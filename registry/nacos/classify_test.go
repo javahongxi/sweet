@@ -16,7 +16,7 @@ import (
 // exact bug the drill is meant to catch.
 func TestKindOfBucketsFailures(t *testing.T) {
 	// Each case is wrapped twice on the way up, the way registry/ and server/
-	// wrap what grpc-go returns, because a classifier that only works on a bare
+	// wrap what grpc returns, because a classifier that only works on a bare
 	// status error is not the one the drill uses.
 	wrap := func(err error) error {
 		return fmt.Errorf("sweet: ping: %w", fmt.Errorf("nacos: %s: %w", "call", err))

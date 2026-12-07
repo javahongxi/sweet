@@ -207,9 +207,9 @@ example/greeter/cmd/server/main.go:53:26: cannot use greeter{} (value of struct 
 `grpc.BidiStreamingServer[GreetRequest, GreetReply]` 是同一个类型，只是生成出来的别名。
 
 那行断言为什么值得写：sweet 的 `Register` 收的是 `*grpc.ServiceDesc` 加 `any`，不经过生成的
-`RegisterGreeterServer`（`server/server.go:87`）；而 grpc-go v1.84.0 的 `Server.RegisterService`
+`RegisterGreeterServer`（`server/server.go:87`）；而 grpc v1.84.0 的 `Server.RegisterService`
 对 handler 类型不匹配是直接 `grpclog.Fatalf`，且它没有返回值可检查
-（`grpc-go@v1.84.0/server.go:778-787`——这一条是读源码得到的依据，不是这一篇实测的）。少了断言，
+（`grpc@v1.84.0/server.go:778-787`——这一条是读源码得到的依据，不是这一篇实测的）。少了断言，
 签名错误要到进程被终止才看得见。
 
 ## 重新生成

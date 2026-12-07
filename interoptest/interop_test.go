@@ -1,10 +1,10 @@
 // Package interoptest pairs sweet with a stack it does not control: the stock
-// grpc-go health service, its generated stubs, and a live Nacos server.
+// grpc health service, its generated stubs, and a live Nacos server.
 //
 // The pairing is worth much less on one plane than on the other. sweet
 // implements no wire format — Register hands the descriptor straight to
 // grpc.Server.RegisterService and client.Dial is only a resolver — so on the
-// RPC plane both ends are grpc-go, and a stock client reaching a sweet server
+// RPC plane both ends are grpc, and a stock client reaching a sweet server
 // cannot fail for a protocol reason. What those legs assert is wiring: that the
 // health status flips only once Serve has bound and exposed, and that
 // reflection enumerates what the instance really serves. That the built-in
@@ -46,7 +46,7 @@ import (
 // rewrites either one would break here.
 const healthService = "grpc.health.v1.Health"
 
-// TestNativeClientCallsSweetServer: a stock grpc-go client, with no sweet code
+// TestNativeClientCallsSweetServer: a stock grpc client, with no sweet code
 // on its side, must reach a service registered on sweet's server.
 //
 // The service it reaches is sweet's own health service — registered by the
@@ -92,7 +92,7 @@ func TestNativeClientCallsSweetServer(t *testing.T) {
 		if resp.GetStatus() != healthpb.HealthCheckResponse_SERVING {
 			t.Fatalf("service %q status = %v, want SERVING", name, resp.GetStatus())
 		}
-		t.Logf("stock grpc-go client reached sweet's server: %q → %v", name, resp.GetStatus())
+		t.Logf("stock grpc client reached sweet's server: %q → %v", name, resp.GetStatus())
 	}
 }
 
@@ -226,7 +226,7 @@ func TestNativeServerAcceptsGeneratedStreamViaSweet(t *testing.T) {
 }
 
 // TestSweetClientDiscoversNativeServer is the one that matters most: a stock
-// grpc-go server, published by a third party, must be findable by service name
+// grpc server, published by a third party, must be findable by service name
 // and callable with the stock stub — i.e. sweet's discovery and its wire
 // behaviour do not invent anything.
 func TestSweetClientDiscoversNativeServer(t *testing.T) {
@@ -278,7 +278,7 @@ func TestSweetClientDiscoversNativeServer(t *testing.T) {
 	for time.Now().Before(deadline(ctx)) {
 		resp, err := healthpb.NewHealthClient(conn).Check(ctx, &healthpb.HealthCheckRequest{Service: healthService})
 		if err == nil {
-			t.Logf("sweet client reached the stock grpc-go server via Nacos discovery: %v", resp.GetStatus())
+			t.Logf("sweet client reached the stock grpc server via Nacos discovery: %v", resp.GetStatus())
 			return
 		}
 		last = err

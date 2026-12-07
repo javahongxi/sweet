@@ -1,4 +1,4 @@
-// Package resolver adapts a registry.Registry to grpc-go's resolver interface.
+// Package resolver adapts a registry.Registry to grpc's resolver interface.
 // It is intentionally thin: instance lists in, resolver.State out.
 package resolver
 

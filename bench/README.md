@@ -2,7 +2,7 @@
 
 ## 这个基准能证明什么，不能证明什么
 
-能证明：sweet 相对裸 grpc-go 的**每调用开销**（同一台机器、同一形状、交错跑）。
+能证明：sweet 相对裸 grpc 的**每调用开销**（同一台机器、同一形状、交错跑）。
 
 不能证明：协议优劣。和 jaws 的表并排时，一次比较同时换了语言运行时、网络库、协议实现与序列化，
 差值只能记成**栈 vs 栈**。谁把它说成"gRPC 比 wire 快/慢"，就是没控制变量。
@@ -22,7 +22,7 @@ go run ./bench -mode provider -server sweet -port 50051
 go run ./bench -mode consumer -client sweet -addr 127.0.0.1:50051 -threads 20 -warmup 5 -duration 40
 ```
 
-`-server` / `-client` 各取 `native`（裸 grpc-go）或 `sweet`，四组组合都在下面。跨语言那格把
+`-server` / `-client` 各取 `native`（裸 grpc）或 `sweet`，四组组合都在下面。跨语言那格把
 provider 换成 jaws 的：
 
 ```
@@ -31,7 +31,7 @@ cd /path/to/jaws && ROLE=provider SERVER=wire PORT=50051 ./run-sample.sh bench-g
 
 ## 环境
 
-Apple M2（8 核）、go1.27.3 darwin/arm64、grpc-go v1.84.0、loopback、单条客户端连接上并发
+Apple M2（8 核）、go1.27.3 darwin/arm64、grpc v1.84.0、loopback、单条客户端连接上并发
 调用。测量日期 2026-10-29 与 2026-11-06。jaws 侧数字只取其 `doc/benchmark.md`「当前性能口径（截至
 2026-09-25）」那一节（20 线程、分进程长驻、DURATION=40s），**未重跑**。
 
@@ -119,9 +119,9 @@ Go 客户端与 Java 客户端在同一量级**，差值在跨天、跨机况的
 
 | 组合 | QPS | 来源 |
 | --- | --- | --- |
-| grpc-go ↔ grpc-go（sweet 路径，**20 线程**） | 116,653 | 本文，2026-11-06，真机实测 |
-| grpc-go ↔ grpc-go（sweet 路径，**160 线程**报告点） | 165,870 | 本文，2026-11-06，真机实测 |
-| grpc-go → jaws wire | 95k–98k | 本文，2026-10-29，交错 |
+| grpc ↔ grpc（sweet 路径，**20 线程**） | 116,653 | 本文，2026-11-06，真机实测 |
+| grpc ↔ grpc（sweet 路径，**160 线程**报告点） | 165,870 | 本文，2026-11-06，真机实测 |
+| grpc → jaws wire | 95k–98k | 本文，2026-10-29，交错 |
 | grpc-java → grpc-java | 70,334 | jaws `doc/benchmark.md`「当前性能口径（截至 2026-09-25）」 |
 | grpc-java → jaws wire | 104,967 | 同上 |
 | jaws wire → jaws wire | 89,945 / 92,423(direct) | 同上 |
@@ -135,7 +135,7 @@ Go 客户端与 Java 客户端在同一量级**，差值在跨天、跨机况的
 2. Go↔Go 与 Java↔Java 不同日、不共享校准，看量级不作差。表里唯一在同一服务端上做过的对照，
    是"同一 jaws wire 服务端：Go 客户端 95k–98k vs Java 客户端 104,967"，跨天问题仍在。
    另一条巧合值得记：Go↔Go 在 20 线程约 104k，与 `grpc-java → jaws wire` 的 104,967 撞在同一个
-   数字上——但两者服务端栈不同（grpc-go vs Netty + 自研 wire）、日期不同，只能算量级巧合。
+   数字上——但两者服务端栈不同（grpc vs Netty + 自研 wire）、日期不同，只能算量级巧合。
 
 
 

@@ -19,9 +19,9 @@
 
 ## 后果：不是 connection refused，是挂到 deadline
 
-直觉会说"对端顶多连不上，报 connection refused"。实测不是：端口已经 bind，内核照样完成三次握手并把连接塞进 accept 队列（本机 `kern.ipc.somaxconn: 128`），所以 **TCP 连接成功**；随后 grpc-go 要等服务端 preface 才认为传输可用（`google.golang.org/grpc@v1.84.0/internal/transport/http2_client.go:472`，原文 "Block until the server preface is received successfully or an error occurs"），而 preface 只有 `grpc.Serve` 跑起来才会出现。于是通道一直停在 `CONNECTING`——`WaitForReady=false` 的 fail-fast 只在 `TRANSIENT_FAILURE` 生效，救不了这一发。
+直觉会说"对端顶多连不上，报 connection refused"。实测不是：端口已经 bind，内核照样完成三次握手并把连接塞进 accept 队列（本机 `kern.ipc.somaxconn: 128`），所以 **TCP 连接成功**；随后 grpc 要等服务端 preface 才认为传输可用（`google.golang.org/grpc@v1.84.0/internal/transport/http2_client.go:472`，原文 "Block until the server preface is received successfully or an error occurs"），而 preface 只有 `grpc.Serve` 跑起来才会出现。于是通道一直停在 `CONNECTING`——`WaitForReady=false` 的 fail-fast 只在 `TRANSIENT_FAILURE` 生效，救不了这一发。
 
-装置：stock grpc-go（pin 到 sweet 用的 v1.84.0），一个绑了但不调 `Accept` 的 `net.Listener`，用 `grpc.health.v1.Health/Check` 打一发，2 秒 deadline。读数：
+装置：stock grpc（pin 到 sweet 用的 v1.84.0），一个绑了但不调 `Accept` 的 `net.Listener`，用 `grpc.health.v1.Health/Check` 打一发，2 秒 deadline。读数：
 
 ```
 listener bound on 127.0.0.1:30777, no Accept loop running
@@ -58,7 +58,7 @@ port never bound: elapsed=0s code=Unavailable
 
 ## 反直觉的一条：更"糟"的顺序，症状反而更好
 
-go-zero 把发布放在 bind 之前，按"publish last"的原则这是最糟的位置，但它的症状是**立刻 `UNAVAILABLE`**：客户端拿到明确的失败、grpc-go 自己进 backoff 重连、调用方重试或被 LB 换到别的实例。sweet 现在的中间位置拿到的是 `DEADLINE_EXCEEDED`——连接建上了却没人读，客户端没有任何失败理由，只能干等。
+go-zero 把发布放在 bind 之前，按"publish last"的原则这是最糟的位置，但它的症状是**立刻 `UNAVAILABLE`**：客户端拿到明确的失败、grpc 自己进 backoff 重连、调用方重试或被 LB 换到别的实例。sweet 现在的中间位置拿到的是 `DEADLINE_EXCEEDED`——连接建上了却没人读，客户端没有任何失败理由，只能干等。
 
 所以真要动次序，目标不是"随便换个顺序都行"，而是明确奔 jaws 那种（accept 已开始才发布）。**换到 go-zero 那一侧不叫修复。**
 

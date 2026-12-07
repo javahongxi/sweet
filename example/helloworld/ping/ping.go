@@ -18,7 +18,7 @@ import (
 const ServiceName = "sweet.example.v1.Ping"
 
 // Server is implemented by the example server. These are the signatures the
-// generated code would have produced: grpc-go's stream types are interfaces, so
+// generated code would have produced: grpc's stream types are interfaces, so
 // writing them out here is exactly what protoc-gen-go-grpc does for you.
 type Server interface {
 	Ping(context.Context, *wrapperspb.StringValue) (*wrapperspb.StringValue, error)
@@ -27,7 +27,7 @@ type Server interface {
 	Ack(grpc.ClientStreamingServer[wrapperspb.StringValue, wrapperspb.StringValue]) error
 }
 
-// ServiceDesc wires Server to grpc-go. Register it with sweet's server.Register.
+// ServiceDesc wires Server to grpc. Register it with sweet's server.Register.
 var ServiceDesc = grpc.ServiceDesc{
 	ServiceName: ServiceName,
 	HandlerType: (*Server)(nil),
@@ -39,7 +39,7 @@ var ServiceDesc = grpc.ServiceDesc{
 			if err := dec(in); err != nil {
 				return nil, err
 			}
-			// grpc-go hands the chained unary interceptor to the handler and the
+			// grpc hands the chained unary interceptor to the handler and the
 			// handler is the one that has to call it — this is not applied further
 			// up the stack, so a hand-written desc that drops this argument serves
 			// RPCs with every server-side unary interceptor silently skipped. Same
@@ -83,7 +83,7 @@ var ServiceDesc = grpc.ServiceDesc{
 		},
 		{
 			// Client-streaming: one reply out, so the handler's return is the
-			// SendAndClose, not a value it hands back to grpc-go.
+			// SendAndClose, not a value it hands back to grpc.
 			StreamName:    "Ack",
 			ClientStreams: true,
 			Handler: func(srv any, stream grpc.ServerStream) error {

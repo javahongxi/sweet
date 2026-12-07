@@ -516,7 +516,7 @@ const ndjsonContentType = "application/x-ndjson"
 // the client path only reads those two flags, and keeping the route table free
 // of ServiceDesc means a route can be declared without importing the server
 // half of the descriptor. ServerStreams is not decoration — with it false,
-// grpc-go turns a stream that produced zero messages into "cardinality
+// grpc turns a stream that produced zero messages into "cardinality
 // violation: received no response message from non-server-streaming RPC"
 // (stream.go:1290-1298), and "the provider answered nothing" is a legitimate
 // outcome a gateway should pass through as an empty body, not an internal error.

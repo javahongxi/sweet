@@ -22,14 +22,14 @@ import (
 // retryServiceConfig is stock gRPC service config: sweet adds no retry knob of
 // its own. It reaches the channel through grpc.WithDefaultServiceConfig because
 // sweet's resolver returns addresses and no service config, which is exactly the
-// case grpc-go applies a default for.
+// case grpc applies a default for.
 const retryServiceConfig = `{"loadBalancingConfig":[{"round_robin":{}}],` +
 	`"methodConfig":[{"name":[{}],"retryPolicy":{"maxAttempts":5,` +
 	`"initialBackoff":"0.001s","maxBackoff":"0.01s","backoffMultiplier":2,` +
 	`"retryableStatusCodes":["UNAVAILABLE"]}}]}`
 
 // retryServer exports the hand-written ping service, whose unary handler routes
-// through the interceptor grpc-go hands it — without that, the injection below
+// through the interceptor grpc hands it — without that, the injection below
 // would silently do nothing and both tests here would pass for the wrong reason.
 func retryServer(t *testing.T, failFor int32, attempts *int32) *server.Server {
 	t.Helper()

@@ -1,6 +1,6 @@
 # Sweet 🍭
 
-基于 gRPC 的 Go RPC 框架，手写 Nacos 服务注册与发现，不依赖 nacos-sdk-go；传输与线格式使用 `grpc-go`，支持跨语言互通；内置 HTTP-to-gRPC 网关，可从 Nacos 动态加载路由并自动发现后端实例。
+基于 gRPC 的 Go RPC 框架，手写 Nacos 服务注册与发现，不依赖 nacos-sdk-go；传输与线格式使用 `grpc`，支持跨语言互通；内置 HTTP-to-gRPC 网关，可从 Nacos 动态加载路由并自动发现后端实例。
 
 ## 特性
 
@@ -85,7 +85,7 @@ conn, err := client.Dial(reg, "greeter.Greeter",
 cli := pb.NewGreeterClient(conn)
 ```
 
-`Dial` 自动拼接目标串并按连接注入 resolver，不注册进程全局状态，因此一个进程可以并存多套注册中心。deadline 与取消使用 `context`，dial option、call option 与 keepalive 仍走 grpc-go 原生配置。
+`Dial` 自动拼接目标串并按连接注入 resolver，不注册进程全局状态，因此一个进程可以并存多套注册中心。deadline 与取消使用 `context`，dial option、call option 与 keepalive 仍走 grpc 原生配置。
 
 ### 注册中心
 
@@ -123,7 +123,7 @@ go test ./...
 | [Nacos 网关路由](doc/nacos-config-routes.md)               | 配置域客户端的读写两侧、动态路由格式与验证结果                      |
 | [grpc-gateway 适配](doc/grpc-gateway-adaptation.md)        | 转码协议选择、功能调研与后续路线                                    |
 | [Go 运行时优化](doc/go-runtime-optimization.md)            | GC、GMP 调度与内存管理在本仓的实践                                  |
-| [gin 与 grpc-go 并发模型](doc/gin-grpc-goroutine-model.md) | goroutine 粒度与归属、并发上限、性能表现、panic 半径                |
+| [gin 与 grpc 并发模型](doc/gin-grpc-goroutine-model.md)    | goroutine 粒度与归属、并发上限、性能表现、panic 半径                |
 | [Java 转 Go 面试速查](doc/java-to-go-interview.md)         | GMP、GC、channel/map/slice 运行时行为与 fasthttp 的对照速查与陷阱题 |
 | [helloworld](example/helloworld/README.md)                 | 手写 `grpc.ServiceDesc`，跑通四种调用形态                           |
 | [greeter](example/greeter/README.md)                       | proto 生成码的 Go 调 Go 完整示例                                    |

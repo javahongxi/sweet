@@ -49,7 +49,7 @@ var StatusToHTTP = map[codes.Code]int{
 }
 
 // StatusName is the canonical spelling of a gRPC status code — the one the
-// protobuf enum uses (INVALID_ARGUMENT), not the one grpc-go's Code.String
+// protobuf enum uses (INVALID_ARGUMENT), not the one grpc's Code.String
 // returns (InvalidArgument; see codes/code_string.go:31 versus the
 // canonicalString at :72, which the library keeps in internal and therefore out
 // of reach for us).
@@ -61,7 +61,7 @@ var StatusToHTTP = map[codes.Code]int{
 // google.rpc.Code before does not have to translate.
 var StatusName = map[codes.Code]string{
 	codes.OK:                 "OK",
-	codes.Canceled:           "CANCELLED", // grpc-go's constant is Canceled; the spec spells it with two Ls
+	codes.Canceled:           "CANCELLED", // grpc's constant is Canceled; the spec spells it with two Ls
 	codes.Unknown:            "UNKNOWN",
 	codes.InvalidArgument:    "INVALID_ARGUMENT",
 	codes.DeadlineExceeded:   "DEADLINE_EXCEEDED",

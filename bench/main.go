@@ -5,7 +5,7 @@
 //
 // Two arms, and the pair is the point:
 //
-//	-server native  -client native   stock grpc-go on both ends: the baseline
+//	-server native  -client native   stock grpc on both ends: the baseline
 //	-server sweet   -client sweet    sweet's server.Register + client.Dial path
 //
 // Subtracting one from the other is sweet's own per-call cost. Comparing either
@@ -92,7 +92,7 @@ func runProvider(kind, listen string) {
 		}
 		srv := grpc.NewServer()
 		pb.RegisterGreeterServer(srv, greeter{})
-		log.Printf("provider: stock grpc-go on %s (pid %d)", lis.Addr(), os.Getpid())
+		log.Printf("provider: stock grpc on %s (pid %d)", lis.Addr(), os.Getpid())
 		if err := srv.Serve(lis); err != nil {
 			log.Fatalf("serve: %v", err)
 		}

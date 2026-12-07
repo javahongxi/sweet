@@ -24,7 +24,7 @@ func (stubServer) Ack(grpc.ClientStreamingServer[wrapperspb.StringValue, wrapper
 	return nil
 }
 
-// decodeWith stands in for grpc-go's message decoder: the handler must call it to
+// decodeWith stands in for grpc's message decoder: the handler must call it to
 // get the request out of the wire. Only the payload field is copied — a protobuf
 // message carries a mutex, so assigning the struct would be a vet-level bug.
 func decodeWith(in *wrapperspb.StringValue) func(any) error {
@@ -39,7 +39,7 @@ func decodeWith(in *wrapperspb.StringValue) func(any) error {
 }
 
 // The hand-written descriptor has to route unary calls through the interceptor
-// grpc-go hands it — that chain is not applied further up the stack, so a
+// grpc hands it — that chain is not applied further up the stack, so a
 // descriptor which drops the argument serves RPCs with every server-side unary
 // interceptor silently skipped. Tested against the descriptor's handler directly
 // because that is exactly where the omission would come back.
@@ -63,7 +63,7 @@ func TestUnaryHandlerInvokesTheInterceptor(t *testing.T) {
 		t.Fatalf("reply = %q, want %q", got, "pong:hi")
 	}
 	if seen == nil {
-		t.Fatal("the unary interceptor was never called: the descriptor drops the argument grpc-go hands it")
+		t.Fatal("the unary interceptor was never called: the descriptor drops the argument grpc hands it")
 	}
 	if !handlerRan {
 		t.Fatal("interceptor ran but never called through to the service method")
@@ -76,7 +76,7 @@ func TestUnaryHandlerInvokesTheInterceptor(t *testing.T) {
 	}
 }
 
-// grpc-go passes a nil interceptor when none is configured; the handler must then
+// grpc passes a nil interceptor when none is configured; the handler must then
 // call the method itself instead of dereferencing nil.
 func TestUnaryHandlerWorksWithoutInterceptors(t *testing.T) {
 	reply, err := ServiceDesc.Methods[0].Handler(

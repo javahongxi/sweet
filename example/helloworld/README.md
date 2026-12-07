@@ -82,8 +82,8 @@ direct 注册表不做发现（`Watch` 只返回给定端点一次、`Expose` �
 
 ## 手写 desc 有一条生成码替你尽到的义务
 
-`grpc.ServiceDesc` 里每个 `MethodDesc.Handler` 的第 4 个参数，是 grpc-go 已经串好的服务端一元
-拦截器链。**grpc-go 不在更上层调用它，调它是 handler 的活儿**：protoc-gen-go-grpc 生成的 handler
+`grpc.ServiceDesc` 里每个 `MethodDesc.Handler` 的第 4 个参数，是 grpc 已经串好的服务端一元
+拦截器链。**grpc 不在更上层调用它，调它是 handler 的活儿**：protoc-gen-go-grpc 生成的 handler
 会 `interceptor(ctx, in, info, handler)`，而手写的人把它命名成 `_` 就漏了。后果不是报错，是静默
 ——服务照常收包、照常回包，服务端所有 unary 拦截器一个都不跑，日志/metrics/注入故障的测试全部
 失效，而看起来一切正常。
@@ -93,6 +93,6 @@ direct 注册表不做发现（`Watch` 只返回给定端点一次、`Expose` �
 `/sweet.example.v1.Ping/Ping`、拦截器返回的错误原样透出；另有两条断言 nil 拦截器与错误传播。
 这段测试值得抄进任何自己写 `ServiceDesc` 的代码。
 
-流式方法没有这个问题：grpc-go 在 `NewServer` 时就把 `StreamServerInterceptor` 串成一个包装、
-套在 `ServerStream` 上（grpc-go v1.84.0 `server.go:731` 与 `:1242-1257`），手写的
+流式方法没有这个问题：grpc 在 `NewServer` 时就把 `StreamServerInterceptor` 串成一个包装、
+套在 `ServerStream` 上（grpc v1.84.0 `server.go:731` 与 `:1242-1257`），手写的
 `StreamDesc` 绕不过去；只有 unary 是"链已经串好，等 handler 去调"这个形状。

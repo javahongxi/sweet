@@ -97,7 +97,7 @@ func TestRegisterReportsAHandlerThatDoesNotMatchTheDescriptor(t *testing.T) {
 	err := srv.Register(&otherDesc, notOtherHandler{})
 	if err == nil {
 		t.Fatal("Register with a non-conforming handler returned no error; " +
-			"grpc-go would have killed the process with grpclog.Fatalf instead")
+			"grpc would have killed the process with grpclog.Fatalf instead")
 	}
 	if !strings.Contains(err.Error(), "does not implement") {
 		t.Fatalf("error = %v, want it to say the handler does not implement the descriptor", err)

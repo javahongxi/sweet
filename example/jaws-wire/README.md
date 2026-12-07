@@ -74,7 +74,7 @@ no instance of greeter.Greeter in group default_rpc: is the provider running, an
 
 对端换成 boot provider 之后，这个例子一度稳定失败：unary 和三帧流式都拿到，然后连接被
 `GOAWAY too_many_pings` 掐掉。根因在 jaws 服务端一处 keepalive 执法：`WireKeepaliveHandler`
-只在**入站**帧上重置"有无数据"的判断窗口，而服务端流式响应期间入站本来就是静的，于是 grpc-go
+只在**入站**帧上重置"有无数据"的判断窗口，而服务端流式响应期间入站本来就是静的，于是 grpc
 客户端那段时间里的 PING 被连记两次 strike 就杀连接（`grpcurl` 打同一个流方法也复现）。已在
 jaws 侧修掉（出站帧同样算数据，`outboundFramesCountAsDataToo` 钉住，空闲连接的连续 PING 仍然会
 被抓），jaws-wire 206 条用例全过。

@@ -1,6 +1,6 @@
 # HTTP 边缘：一个网关把 curl 变成一次 gRPC 调用
 
-对端是 `example/greeter` 那个 grpc-go 服务端，**一行没改**，注册方式也没改：它仍然用手写的
+对端是 `example/greeter` 那个 grpc 服务端，**一行没改**，注册方式也没改：它仍然用手写的
 Nacos 命名协议把自己登记成 `sweet.example.v1.Greeter`。这一发证明的是网关的形状——gateway 是
 `sweet` 那套 `registry.Registry` 抽象的**又一个消费者**，和服务端、客户端用的是同一个接口，
 所以它不需要 provider 为它准备任何东西。
@@ -359,7 +359,7 @@ Content-Length: 88
 **A** 是这一节的主题：一帧一行、`application/x-ndjson`、`Transfer-Encoding: chunked`。
 
 **B** 看着像反直觉，恰恰是最关键的一条：provider 一帧都不发也是**成功**。如果网关把
-`StreamDesc.ServerStreams` 留成 false，grpc-go 会把这种"零消息 + 状态 OK"改写成
+`StreamDesc.ServerStreams` 留成 false，grpc 会把这种"零消息 + 状态 OK"改写成
 `Internal: cardinality violation: received no response message from non-server-streaming RPC`
 （`stream.go:1290-1298`），于是网关凭空造出一个 500。顺带注意 B 的头是 `Content-Length: 0` 而不是
 `chunked`——Go 在已知空 body 时不必分块，两种都合法，客户端不该假定一定看得到 `Transfer-Encoding`。

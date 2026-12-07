@@ -44,7 +44,7 @@ import (
 // answers codes.Unimplemented at runtime; only a wrong signature is caught at
 // build time, and only because the assertion below is what makes the compiler
 // look. sweet's Register never runs the generated RegisterGreeterServer, and
-// grpc-go's RegisterService reports a mismatch by calling grpclog.Fatalf rather
+// grpc's RegisterService reports a mismatch by calling grpclog.Fatalf rather
 // than returning an error, so without this line nothing checks the signature
 // until a process dies. Both halves of that sentence are measured, see README.
 type greeter struct {

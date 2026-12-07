@@ -69,7 +69,7 @@ func withMetadata(ctx context.Context, h http.Header, extra []string) context.Co
 		if neverForward[key] || !allow[key] {
 			continue
 		}
-		// grpc-go documents the key alphabet (letters, digits, - _ .) and that a
+		// grpc documents the key alphabet (letters, digits, - _ .) and that a
 		// "grpc-" prefix is reserved for the library's own keys — see
 		// google.golang.org/grpc/metadata New and Pairs. An HTTP token is
 		// broader than that alphabet, so a header name like "x-a!b" is dropped

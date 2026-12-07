@@ -40,7 +40,7 @@ type testGreeter struct {
 // Greet is deliberately multi-purpose so one method can drive every assertion:
 //
 //   - "fail:<code number>" answers with that gRPC code, which is how the status
-//     mapping gets tested code by code. grpc-go has no name-to-code parser
+//     mapping gets tested code by code. grpc has no name-to-code parser
 //     (codes.Code offers String and an UnmarshalJSON, nothing else — see
 //     codes/codes.go:225), so the test drives the numeric code and asserts the
 //     name that comes back.
@@ -430,7 +430,7 @@ func TestBackendStatusMapping(t *testing.T) {
 			}
 			body := decodeError(t, rec)
 			if body.Code != tc.grpcName {
-				t.Errorf("code = %q, want the canonical spelling %q (grpc-go's own String would say %q)",
+				t.Errorf("code = %q, want the canonical spelling %q (grpc's own String would say %q)",
 					body.Code, tc.grpcName, codes.Code(tc.number).String())
 			}
 			if body.CodeNumber != int32(tc.number) {
@@ -926,7 +926,7 @@ func TestServerStreamEmitsOneLinePerFrame(t *testing.T) {
 }
 
 // Zero frames is a successful stream. With StreamDesc.ServerStreams left false
-// grpc-go rewrites exactly this case into an Internal "cardinality violation"
+// grpc rewrites exactly this case into an Internal "cardinality violation"
 // (stream.go:1290-1298), so the assertion here is the reason the flag is set.
 func TestServerStreamZeroFramesIsSuccess(t *testing.T) {
 	b := newBackend(t, greetService)
